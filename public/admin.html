@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Dashboard Admin – Nobar Amal "The Sun Gazer"</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main class="wrap container">
+    <!-- Login -->
+    <section id="login-view" class="card hidden" style="max-width:420px;margin:40px auto">
+      <h2 class="section-title">Login Admin</h2>
+      <p class="muted" style="margin-top:-6px">Halaman ini hanya untuk panitia.</p>
+      <div id="login-error" class="alert alert-error hidden" role="alert"></div>
+      <form id="login-form">
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">Masuk</button>
+      </form>
+    </section>
+
+    <!-- Dashboard -->
+    <section id="dash-view" class="hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 16px">
+        <h1 style="font-size:24px;margin:0">Laporan Pemesanan Tiket</h1>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a class="btn btn-dark btn-sm" href="/api/admin/export.csv">Unduh CSV / Excel</a>
+          <button class="btn btn-ghost btn-sm" id="refresh-btn">Muat ulang</button>
+          <button class="btn btn-ghost btn-sm" id="logout-btn">Keluar</button>
+        </div>
+      </div>
+      <p class="muted" style="margin-top:-8px">Nobar Amal "The Sun Gazer" &middot; CGV fX Sudirman &middot; Sabtu, 26 Des 2026 09.30 &middot; diperbarui <span id="updated-at">-</span></p>
+
+      <div id="dash-error" class="alert alert-error hidden" role="alert"></div>
+
+      <div class="stats" id="stats"></div>
+
+      <details class="card admin-seatmap" style="margin-bottom:16px" open>
+        <summary style="cursor:pointer;font-weight:700">Peta Kursi Terisi</summary>
+        <div class="seatmap-scroll" id="admin-seatmap" style="margin-top:12px"></div>
+        <div class="legend">
+          <span><i style="background:var(--seat)"></i> Kosong</span>
+          <span><i style="background:var(--orange)"></i> Dipesan (menunggu pembayaran)</span>
+          <span><i style="background:var(--ok)"></i> Lunas</span>
+        </div>
+      </details>
+
+      <div class="toolbar">
+        <input type="search" id="search" placeholder="Cari nama, nomor WA, kode, atau kursi…">
+        <select id="status-filter">
+          <option value="">Semua status</option>
+          <option value="MENUNGGU_PEMBAYARAN">Menunggu Pembayaran</option>
+          <option value="LUNAS">Lunas</option>
+          <option value="DIBATALKAN">Dibatalkan</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>Kode</th><th>Nama</th><th>WhatsApp</th><th>Kursi</th>
+              <th>Jml</th><th>Total</th><th>Status</th><th>Waktu Pesan</th><th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <p class="muted" style="font-size:13px" id="row-info"></p>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

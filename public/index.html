@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nobar Amal "The Sun Gazer" – Pesan Tiket</title>
+  <meta name="description" content="Pemesanan tiket Nobar Amal film The Sun Gazer di CGV fX Sudirman, Sabtu 26 Desember 2026 pukul 09.30. Rp 100.000 termasuk tiket + donasi Palestina.">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <section class="hero" id="film">
+      <div class="wrap">
+        <img class="poster" src="/img/poster.webp" alt="Poster Nobar Amal The Sun Gazer" width="320" height="480">
+        <div>
+          <span class="badge badge-gold">NOBAR AMAL</span>
+          <h1>The Sun Gazer</h1>
+          <div class="sub">Cinta Dari Langit &middot; A film by Jastis Arimba</div>
+          <dl class="info-list">
+            <div><dt>Tanggal</dt><dd>Sabtu, 26 Desember 2026</dd></div>
+            <div><dt>Jam Tayang</dt><dd>09.30 WIB</dd></div>
+            <div><dt>Bioskop</dt><dd>CGV fX Sudirman</dd></div>
+            <div><dt>Sisa Kursi</dt><dd id="seats-left">…</dd></div>
+          </dl>
+          <div class="ticket-price">
+            <div>
+              <div class="amount">Rp 100.000,-</div>
+              <small>termasuk: TIKET + DONASI PALESTINA</small>
+            </div>
+            <a class="btn btn-dark" href="#pesan">Pesan Tiket &rarr;</a>
+          </div>
+          <p style="margin-top:16px;font-weight:700;letter-spacing:.5px">Daftar segera — TIKET TERBATAS!</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="steps" aria-label="Tahapan pemesanan">
+      <div class="step active" data-n="1">Data Pemesan</div>
+      <div class="step" data-n="2">Pilih Kursi</div>
+      <div class="step" data-n="3">Selesai</div>
+    </div>
+
+    <div class="wrap container">
+      <div class="booking-grid">
+        <section class="card" id="pesan">
+          <h2 class="section-title">Data Pemesan</h2>
+          <p class="muted" style="margin-top:-6px">Masukkan nama dan nomor WhatsApp Anda. Konfirmasi pemesanan akan dikaitkan dengan nomor ini.</p>
+          <div id="form-error" class="alert alert-error hidden" role="alert"></div>
+          <form id="customer-form" novalidate>
+            <div class="field">
+              <label for="name">Nama Lengkap</label>
+              <input id="name" name="name" autocomplete="name" required minlength="2" maxlength="80" placeholder="Contoh: Ahmad Fauzi">
+            </div>
+            <div class="field">
+              <label for="whatsapp">Nomor WhatsApp</label>
+              <div class="input-prefix">
+                <span>+62</span>
+                <input id="whatsapp" name="whatsapp" type="tel" inputmode="numeric" autocomplete="tel" required placeholder="812 3456 7890">
+              </div>
+              <div class="hint">Boleh diawali 08, 62, atau +62.</div>
+            </div>
+            <button class="btn btn-primary btn-block" type="submit" id="submit-btn">Lanjut Pilih Kursi</button>
+          </form>
+        </section>
+
+        <aside class="card" id="info">
+          <h2 class="section-title">Informasi Acara</h2>
+          <dl class="kv">
+            <div><dt>Film</dt><dd>The Sun Gazer</dd></div>
+            <div><dt>Lokasi</dt><dd>CGV fX Sudirman</dd></div>
+            <div><dt>Waktu</dt><dd>Sabtu, 26 Des 2026 – 09.30</dd></div>
+            <div><dt>Harga / kursi</dt><dd class="price">Rp 100.000</dd></div>
+            <div><dt>Maks. pemesanan</dt><dd><span id="max-seats">10</span> kursi</dd></div>
+          </dl>
+          <h3 style="margin-top:18px;font-size:15px">Pembayaran / Donasi</h3>
+          <p style="margin:0">Bank Muamalat Indonesia <span class="muted">(Kode Bank: 147)</span><br>
+            <strong style="font-size:20px">303 911 7070</strong><br>a.n. Yayasan Satu Umat</p>
+          <p class="muted" style="font-size:13px">Pembayaran juga dapat melalui QRIS yang tertera di poster. Instruksi lengkap ditampilkan setelah pemesanan berhasil.</p>
+          <h3 style="margin-top:18px;font-size:15px">Kontak</h3>
+          <p style="margin:0">WhatsApp: <a href="https://wa.me/6281110117070" target="_blank" rel="noopener">0811 1011 7070</a><br>
+            Instagram: <a href="https://instagram.com/satu_umat" target="_blank" rel="noopener">@satu_umat</a><br>
+            Facebook: <a href="https://facebook.com/satuumat70" target="_blank" rel="noopener">satuumat70</a></p>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="/js/common.js"></script>
+  <script>
+    (async () => {
+      try {
+        const [{ totalSeats, event }, { booked }] = await Promise.all([App.event(), App.api('/api/seats')]);
+        const left = totalSeats - booked.length;
+        document.getElementById('seats-left').textContent = left > 0 ? `${left} dari ${totalSeats} kursi` : 'HABIS';
+        document.getElementById('max-seats').textContent = event.maxSeatsPerOrder;
+      } catch { document.getElementById('seats-left').textContent = '-'; }
+    })();
+
+    const form = document.getElementById('customer-form');
+    const errBox = document.getElementById('form-error');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errBox.classList.add('hidden');
+      const btn = document.getElementById('submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'Memproses…';
+      try {
+        const data = await App.api('/api/customers', {
+          method: 'POST',
+          body: { name: form.name.value, whatsapp: form.whatsapp.value },
+        });
+        App.setToken(data.token);
+        location.href = '/pilih-kursi';
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('hidden');
+        btn.disabled = false;
+        btn.textContent = 'Lanjut Pilih Kursi';
+      }
+    });
+  </script>
+</body>
+</html>

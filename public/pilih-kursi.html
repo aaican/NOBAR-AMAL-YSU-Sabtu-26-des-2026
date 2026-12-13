@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pilih Kursi – Nobar Amal "The Sun Gazer"</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <div class="steps" aria-label="Tahapan pemesanan">
+      <div class="step done" data-n="1">Data Pemesan</div>
+      <div class="step active" data-n="2">Pilih Kursi</div>
+      <div class="step" data-n="3">Selesai</div>
+    </div>
+
+    <div class="wrap container">
+      <div id="page-error" class="alert alert-error hidden" role="alert"></div>
+
+      <div class="seat-layout">
+        <section class="card seatmap-card">
+          <h2 class="section-title">Pilih Tempat Duduk</h2>
+          <p class="muted" style="margin-top:-6px">Klik nomor kursi untuk memilih. Klik lagi untuk membatalkan pilihan. Kursi berwarna abu muda sudah dipesan orang lain.</p>
+          <p class="scroll-hint">&larr; Geser denah ke samping untuk melihat semua kursi &rarr;</p>
+          <div class="seatmap-scroll" id="seatmap-holder"><p class="muted">Memuat denah kursi…</p></div>
+          <div class="legend">
+            <span><i style="background:var(--seat)"></i> Tersedia</span>
+            <span><i style="background:var(--seat-selected)"></i> Pilihan Anda</span>
+            <span><i style="background:var(--seat-booked)"></i> Sudah dipesan</span>
+          </div>
+        </section>
+
+        <aside class="card summary">
+          <h3>Ringkasan Pemesanan</h3>
+          <dl>
+            <div><dt>Film</dt><dd>The Sun Gazer</dd></div>
+            <div><dt>Bioskop</dt><dd>CGV fX Sudirman</dd></div>
+            <div><dt>Jadwal</dt><dd>Sab, 26 Des 2026<br>09.30 WIB</dd></div>
+            <div><dt>Pemesan</dt><dd id="cust-name">-</dd></div>
+            <div><dt>WhatsApp</dt><dd id="cust-wa">-</dd></div>
+          </dl>
+          <div style="margin-top:12px;font-size:14px" class="muted">Kursi dipilih (<span id="sel-count">0</span>/<span id="max">10</span>)</div>
+          <div class="chips" id="chips"><span class="muted" style="font-size:13px">Belum ada kursi dipilih</span></div>
+          <div class="muted" style="font-size:13px"><span id="sel-count2">0</span> × <span id="unit-price">Rp 100.000</span></div>
+          <div class="total-row"><span>Total</span><span class="price" id="total">Rp 0</span></div>
+          <button class="btn btn-primary btn-block" id="book-btn" disabled>Pesan Sekarang</button>
+          <p class="muted" style="font-size:12px;margin-bottom:0">Harga termasuk tiket + donasi Palestina.</p>
+          <p style="font-size:12px;margin-bottom:0"><a href="/" id="change-data">Ganti data pemesan</a></p>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal hidden" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="card">
+      <h3 id="confirm-title">Konfirmasi Pemesanan</h3>
+      <p>Anda akan memesan kursi:</p>
+      <div class="chips" id="confirm-chips"></div>
+      <p>Total pembayaran: <strong class="price" id="confirm-total"></strong></p>
+      <p class="muted" style="font-size:13px">Setelah dipesan, kursi tidak dapat diubah melalui website. Hubungi panitia jika perlu perubahan.</p>
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button class="btn btn-ghost" id="confirm-cancel">Kembali</button>
+        <button class="btn btn-primary" id="confirm-ok">Ya, Pesan</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="site-footer"></div>
+
+  <script src="/js/common.js"></script>
+  <script src="/js/seats.js"></script>
+</body>
+</html>
