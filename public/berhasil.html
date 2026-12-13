@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pemesanan Berhasil – Nobar Amal "The Sun Gazer"</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main>
+    <div class="steps" aria-label="Tahapan pemesanan">
+      <div class="step done" data-n="1">Data Pemesan</div>
+      <div class="step done" data-n="2">Pilih Kursi</div>
+      <div class="step active" data-n="3">Selesai</div>
+    </div>
+
+    <div class="wrap container">
+      <div id="page-error" class="alert alert-error hidden" role="alert"></div>
+
+      <div id="content" class="hidden">
+        <div class="success-head" role="status" aria-live="polite">
+          <div class="check" aria-hidden="true">&#10003;</div>
+          <h1>Pemesanan Berhasil!</h1>
+          <p class="muted">Terima kasih, <strong id="s-name"></strong>. Kursi Anda telah tercatat dan dikunci untuk Anda.</p>
+        </div>
+
+        <article class="ticket">
+          <div class="ticket-top">
+            <div>
+              <div style="font-size:12px;opacity:.85">KODE PEMESANAN</div>
+              <div class="code" id="s-code"></div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-size:12px;opacity:.85">STATUS</div>
+              <div id="s-status" style="font-weight:800"></div>
+            </div>
+          </div>
+          <dl class="ticket-body">
+            <div><dt>Film</dt><dd>The Sun Gazer <span class="muted" style="font-weight:400">(Nobar Amal)</span></dd></div>
+            <div><dt>Bioskop</dt><dd>CGV fX Sudirman</dd></div>
+            <div><dt>Tanggal</dt><dd>Sabtu, 26 Desember 2026</dd></div>
+            <div><dt>Jam</dt><dd>09.30 WIB</dd></div>
+            <div><dt>Nama Pemesan</dt><dd id="s-name2"></dd></div>
+            <div><dt>WhatsApp</dt><dd id="s-wa"></dd></div>
+            <div><dt>Kursi (<span id="s-count"></span>)</dt><dd><div class="chips" id="s-seats" style="margin:4px 0 0"></div></dd></div>
+            <div><dt>Total Pembayaran</dt><dd class="price" style="font-size:22px" id="s-total"></dd></div>
+          </dl>
+          <div class="ticket-cut"></div>
+          <section class="pay">
+            <h3 style="font-size:16px">Langkah Selanjutnya: Pembayaran</h3>
+            <p style="margin:0 0 6px">Silakan transfer sebesar <strong class="price" id="s-total2"></strong> ke:</p>
+            <p style="margin:0">Bank Muamalat Indonesia <span class="muted">(Kode Bank: 147)</span></p>
+            <div class="acc">303 911 7070</div>
+            <p style="margin:0 0 10px">a.n. <strong>Yayasan Satu Umat</strong></p>
+            <p class="muted" style="font-size:13px">Atau melalui QRIS yang tertera di poster acara. Sertakan kode pemesanan pada berita transfer, lalu kirim bukti transfer ke panitia melalui WhatsApp <strong>0811 1011 7070</strong>.</p>
+            <div class="no-print" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+              <a class="btn btn-wa" id="wa-btn" target="_blank" rel="noopener">Konfirmasi via WhatsApp</a>
+              <button class="btn btn-ghost" onclick="window.print()">Cetak / Simpan</button>
+              <a class="btn btn-ghost" href="/pilih-kursi">Pesan kursi lagi</a>
+            </div>
+          </section>
+        </article>
+        <div class="alert alert-info" style="max-width:720px;margin:16px auto">
+          Simpan kode pemesanan ini dan tunjukkan kepada panitia saat registrasi ulang di lokasi acara.
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="/js/common.js"></script>
+  <script>
+    (async () => {
+      const $ = (id) => document.getElementById(id);
+      const code = new URLSearchParams(location.search).get('kode');
+      const fail = (msg) => { $('page-error').innerHTML = `${App.esc(msg)} <a href="/">Kembali ke beranda</a>`; $('page-error').classList.remove('hidden'); };
+      if (!code) return fail('Kode pemesanan tidak ditemukan.');
+      try {
+        const [{ booking: b }, { event }] = await Promise.all([
+          App.api(`/api/bookings/${encodeURIComponent(code)}`, { auth: true }),
+          App.event(),
+        ]);
+        const statusLabel = { MENUNGGU_PEMBAYARAN: 'Menunggu Pembayaran', LUNAS: 'Lunas', DIBATALKAN: 'Dibatalkan' };
+        $('s-name').textContent = $('s-name2').textContent = b.name;
+        $('s-code').textContent = b.code;
+        $('s-status').textContent = statusLabel[b.status] || b.status;
+        $('s-wa').textContent = App.prettyWa(b.whatsapp);
+        $('s-count').textContent = `${b.seatCount} kursi`;
+        $('s-seats').innerHTML = b.seats.map((s) => `<span class="chip">${App.esc(s)}</span>`).join('');
+        $('s-total').textContent = $('s-total2').textContent = App.rupiah(b.total);
+        const msg =
+          `Assalamu'alaikum, saya ingin konfirmasi pemesanan Nobar Amal "The Sun Gazer".\n` +
+          `Kode: ${b.code}\nNama: ${b.name}\nKursi: ${b.seats.join(', ')}\nTotal: ${App.rupiah(b.total)}\n` +
+          `Berikut bukti transfernya.`;
+        $('wa-btn').href = `https://wa.me/${event.contact.whatsappIntl}?text=${encodeURIComponent(msg)}`;
+        $('content').classList.remove('hidden');
+        document.title = `Pemesanan ${b.code} Berhasil – Nobar Amal`;
+      } catch (err) {
+        fail(err.message);
+      }
+    })();
+  </script>
+</body>
+</html>
